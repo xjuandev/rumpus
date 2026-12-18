@@ -1,0 +1,13 @@
+node_modules
+dist
+.tanstack
+.nitro
+.output
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+.claude/
+# Worlds and screens saved while playing (see server/world-bank.ts)
+data/

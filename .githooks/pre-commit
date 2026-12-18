@@ -1,0 +1,14 @@
+#!/bin/sh
+# Blocks commits that would publish an API key. Prints file names only, never the secret.
+# Enabled with: git config core.hooksPath .githooks
+status=0
+for file in $(git diff --cached --name-only --diff-filter=ACM); do
+  if git diff --cached -U0 -- "$file" | grep '^+' | grep -qE 'AIza[0-9A-Za-z_-]{30,}|(API_KEY|_TOKEN|_SECRET)[[:space:]]*=[[:space:]]*[^[:space:]#"'"'"']{12,}'; then
+    echo "pre-commit: $file looks like it contains a secret. Commit blocked." >&2
+    status=1
+  fi
+done
+case "$(git diff --cached --name-only)" in
+  *.env|*.env.local|*.env.*.local) echo "pre-commit: never commit a .env file." >&2; status=1 ;;
+esac
+exit $status
